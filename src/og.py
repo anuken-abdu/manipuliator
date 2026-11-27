@@ -31,25 +31,23 @@ draw = draw.resize((760, round(760 * draw.height / draw.width)), Image.LANCZOS)
 og.alpha_composite(draw, (470, 630 - draw.height - 40))
 d = ImageDraw.Draw(og)
 fh = font("unbounded-cyrillic-700-normal.woff2", 58); fl = font("unbounded-latin-700-normal.woff2", 30); fb = font("onest-cyrillic-400-normal.woff2", 28)
-d.text((64, 60), "MANIPULIATOR", font=fl, fill=(255, 255, 255)); w = d.textlength("MANIPULIATOR", font=fl); d.text((64 + w, 60), ".KZ", font=fl, fill=Y)
-d.text((64, 150), "Услуги", font=fh, fill=(255, 255, 255)); d.text((64, 222), "манипулятора", font=fh, fill=Y); d.text((64, 294), "в Алматы", font=fh, fill=(255, 255, 255))
+lg = Image.open(os.path.join(A, "orig", "_logo.png")).convert("RGBA"); lg = lg.resize((330, round(330 * lg.height / lg.width)), Image.LANCZOS); og.alpha_composite(lg, (52, 22))
+d.text((64, 160), "Услуги", font=fh, fill=(255, 255, 255)); d.text((64, 232), "манипулятора", font=fh, fill=Y); d.text((64, 304), "в Алматы", font=fh, fill=(255, 255, 255))
 fbl = font("onest-latin-400-normal.woff2", 28)
-mixed(d, (64, 392), "Контейнеры, бытовки, ЖБИ,", fb, fbl, (201, 206, 212)); mixed(d, (64, 430), "спецтехника, оборудование", fb, fbl, (201, 206, 212))
+mixed(d, (64, 400), "Контейнеры, бытовки, ЖБИ,", fb, fbl, (201, 206, 212)); mixed(d, (64, 438), "спецтехника, оборудование", fb, fbl, (201, 206, 212))
 for i in range(0, 1200 + 40, 40):
     d.polygon([(i, 630), (i + 20, 630), (i + 20 - 10, 618), (i - 10, 618)], fill=Y)
 d.rectangle([0, 618, 1200, 630], outline=None)
 og.convert("RGB").save(os.path.join(A, "og.png"), optimize=True)
 
-# Иконки: жёлтый квадрат, чёрный крюк-«М»
-def icon(size):
-    im = Image.new("RGBA", (size, size), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    r = round(size * 0.2); d.rounded_rectangle([0, 0, size - 1, size - 1], r, fill=Y)
-    f = font("unbounded-latin-700-normal.woff2", round(size * 0.62))
-    bb = d.textbbox((0, 0), "M", font=f); tw, th = bb[2] - bb[0], bb[3] - bb[1]
-    d.text(((size - tw) / 2 - bb[0], (size - th) / 2 - bb[1]), "M", font=f, fill=INK)
-    return im
-icon(512).save(os.path.join(A, "icon-512.png")); icon(192).save(os.path.join(A, "icon-192.png"))
-a = icon(180); bg = Image.new("RGBA", (180, 180), Y + (255,)); bg.alpha_composite(a); bg.convert("RGB").save(os.path.join(A, "apple-touch-icon.png"))
-icon(256).save(os.path.join(A, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
-open(os.path.join(A, "icon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#FFC21A"/><path d="M15 47V17h8l9 15 9-15h8v30h-8V31l-9 14-9-14v16z" fill="#0E1013"/></svg>')
+# Иконки из фавикона клиента (круглый, прозрачный фон)
+fav = Image.open(os.path.join(A, "orig", "_favicon.png")).convert("RGBA")
+bb = fav.getchannel("A").getbbox(); fav = fav.crop(bb)
+side = max(fav.size); sq = Image.new("RGBA", (side, side), (0, 0, 0, 0)); sq.paste(fav, ((side - fav.width) // 2, (side - fav.height) // 2)); fav = sq
+for n, sz in (("icon-512.png", 512), ("icon-192.png", 192), ("favicon-32.png", 32)):
+    fav.resize((sz, sz), Image.LANCZOS).quantize(256, method=Image.Quantize.FASTOCTREE).save(os.path.join(A, n), optimize=True)
+bg = Image.new("RGBA", (180, 180), INK + (255,)); bg.alpha_composite(fav.resize((164, 164), Image.LANCZOS), (8, 8)); bg.convert("RGB").save(os.path.join(A, "apple-touch-icon.png"))
+fav.resize((256, 256), Image.LANCZOS).save(os.path.join(A, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
+lg = Image.open(os.path.join(A, "orig", "_logo.png")).convert("RGBA"); lg = lg.crop(lg.getchannel("A").getbbox()); print("logo", lg.size); lg.resize((360, round(360 * lg.height / lg.width)), Image.LANCZOS).save(os.path.join(A, "logo.webp"), "WEBP", quality=86)
+if os.path.exists(os.path.join(A, "icon.svg")): os.remove(os.path.join(A, "icon.svg"))
 print("og + icons ok")

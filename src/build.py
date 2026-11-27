@@ -77,14 +77,14 @@ def img_name(name):
 
 def pic(name, alt, sizes="(min-width:1180px) 50vw, 100vw", eager=False, cls=""):
     n = img_name(name)
-    srcset = ", ".join("/assets/img/%s-%d.webp?v=%s %dw" % (n, w, VER_IMG.get(n, "1"), w) for w in (480, 800, 1200))
+    srcset = ", ".join("/assets/img/%s-%d.webp?v=%s %dw" % (n, w, VER_IMG.get(n, "1"), w) for w in (320, 480, 800, 1200))
     load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
     return '<img%s src="/assets/img/%s-800.webp?v=%s" srcset="%s" sizes="%s" width="1200" height="669" alt="%s" %s>' % (
         (' class="%s"' % cls) if cls else "", n, VER_IMG.get(n, "1"), srcset, sizes, esc(alt), load)
 
 def preload_img(name, sizes):
     n = img_name(name)
-    srcset = ", ".join("/assets/img/%s-%d.webp?v=%s %dw" % (n, w, VER_IMG.get(n, "1"), w) for w in (480, 800, 1200))
+    srcset = ", ".join("/assets/img/%s-%d.webp?v=%s %dw" % (n, w, VER_IMG.get(n, "1"), w) for w in (320, 480, 800, 1200))
     return '<link rel="preload" as="image" type="image/webp" imagesrcset="%s" imagesizes="%s" fetchpriority="high">' % (srcset, sizes)
 
 def file_ver(path):
@@ -130,7 +130,6 @@ def org_ld():
         "image": BASE + "/assets/og.png", "logo": BASE + "/assets/icon-512.png",
         "description": "Услуги манипулятора в Алматы: перевозка и подъём грузов. " + FACTS["fleet"] + ".",
         "address": {"@type": "PostalAddress", "addressLocality": "Алматы", "addressCountry": "KZ"},
-        "geo": {"@type": "GeoCoordinates", "latitude": S["geo"]["lat"], "longitude": S["geo"]["lng"]},
         "areaServed": {"@type": "City", "name": "Алматы"},
     }
     if S["address"]:
@@ -206,7 +205,7 @@ def head(p):
 <meta property="og:image" content="%s/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s/assets/og.png">
 <meta name="geo.region" content="KZ-75"><meta name="geo.placename" content="Алматы"><meta name="geo.position" content="%s;%s"><meta name="ICBM" content="%s, %s">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/unbounded-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 %s<style>%s</style>%s
@@ -218,6 +217,8 @@ def head(p):
 
 # ---------- шапка / подвал ----------
 def logo_html():
+    if os.path.exists(os.path.join(ASSETS, "logo.webp")):
+        return '<a class="logo" href="/" aria-label="Manipuliator.kz — на главную"><img src="/assets/logo.webp?v=%s" width="892" height="275" alt="Manipuliator.kz"></a>' % file_ver(os.path.join(ASSETS, "logo.webp"))
     return '<a class="logo" href="/" aria-label="Manipuliator.kz — на главную">MANIPULIATOR<b>.KZ</b></a>'
 
 def header(active=""):
@@ -251,7 +252,7 @@ def footer(wa_msg, home=False):
     info = "".join('<li><a href="%s">%s</a></li>' % (u, n) for n, u in [("Цены", "/ceny/"), ("Районы Алматы", "/rayony/"), ("Статьи", "/stati/"), ("Контакты", "/kontakty/"), ("Политика конфиденциальности", "/politika/")])
     extra = ""
     if S["address"]:
-        extra += "<p>%s</p>" % t(S["address"])
+        extra += "<p>%s</p>" % t("Алматы, " + S["address"])
     if S["hours"]:
         extra += "<p>%s</p>" % t(S["hours"])
     f = """<div class="hz" aria-hidden="true"></div><footer class="ftr"><div class="wrap"><div class="f-g">
@@ -495,13 +496,18 @@ for a in ARTICLES:
 cr = [("Главная", "/"), ("Контакты", "/kontakty/")]
 extra = ""
 if S["address"]:
-    extra += '<div><b>Адрес</b>%s</div>' % t(S["address"])
+    extra += '<div><b>Адрес</b>%s</div>' % t("Алматы, " + S["address"])
 if S["hours"]:
     extra += '<div><b>График</b>%s</div>' % t(S["hours"])
 body = '<section class="phero grid-d"><div class="wrap">%s<h1>Контакты</h1><p class="lead">%s</p><div class="contacts" style="margin-top:28px">%s%s</div></div></section>' % (
     crumbs_html(cr), t("Звоните или пишите в WhatsApp — подберём манипулятор и назовём цену. Работаем по всему Алматы."),
     tel_a("big", esc(S["phone_display"])), cta_btns("Здравствуйте! Нужен манипулятор"))
-body += '<section class="sec grid-l"><div class="wrap"><div class="spec"><div><b>Телефон и WhatsApp</b>%s</div><div><b>Зона работы</b>Алматы, все районы</div>%s</div></div></section>' % (esc(S["phone_display"]), extra)
+maps = ""
+if S["address"]:
+    from urllib.parse import quote
+    q = "Алматы, " + S["address"]
+    maps = '<div class="chips" style="margin-top:20px"><a href="https://2gis.kz/almaty/search/%s" target="_blank" rel="noopener">Открыть в 2ГИС</a><a href="https://www.google.com/maps/search/?api=1&amp;query=%s" target="_blank" rel="noopener">Открыть в Google Картах</a></div>' % (quote(q), quote(q))
+body += '<section class="sec grid-l"><div class="wrap"><div class="spec"><div><b>Телефон и WhatsApp</b>%s</div><div><b>Зона работы</b>Алматы, все районы</div>%s</div>%s</div></section>' % (esc(S["phone_display"]), extra, maps)
 body += sec_form()
 page("/kontakty/", "Контакты — манипулятор в Алматы | Manipuliator.kz", "Телефон и WhatsApp для заказа манипулятора в Алматы. Подбор техники и расчёт цены по фото груза.",
      body, active="kontakty", ld_=[crumbs_ld(cr)], prio="0.6")
@@ -531,7 +537,7 @@ def build():
     shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(DIST, "assets", "fonts"))
     if os.path.isdir(IMG_DIR):
         shutil.copytree(IMG_DIR, os.path.join(DIST, "assets", "img"))
-    for fn in ("og.png", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"):
+    for fn in ("og.png", "logo.webp", "favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png"):
         if os.path.exists(os.path.join(ASSETS, fn)):
             shutil.copy(os.path.join(ASSETS, fn), os.path.join(DIST, "assets", fn))
     if os.path.exists(os.path.join(ASSETS, "favicon.ico")):
@@ -572,7 +578,7 @@ def build():
     man = {"name": "Manipuliator.kz — манипулятор в Алматы", "short_name": "Manipuliator", "start_url": "/", "display": "standalone",
            "background_color": "#0E1013", "theme_color": "#0E1013", "lang": "ru",
            "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
-                     {"src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+                     ]}
     open(os.path.join(DIST, "site.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False))
 
     # база знаний чата

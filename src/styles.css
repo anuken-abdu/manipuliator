@@ -55,7 +55,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hdr .wrap{display:flex;align-items:center;gap:16px;height:68px}
 .logo{display:inline-flex;align-items:baseline;font-family:var(--fh);font-weight:700;font-size:17px;letter-spacing:.02em;text-decoration:none;color:#fff;white-space:nowrap}
 .logo b{color:var(--y);font-weight:700}
-.logo img{height:36px;width:auto}
+.logo img{height:44px;width:auto}
+.f-brand .logo img{height:64px}
 .nav{display:none;margin-left:auto;gap:4px;align-items:center}
 .nav>li{position:relative}
 .nav>li>a,.nav>li>button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:500;font-size:15px;color:#E8EAED;background:none;border:0;cursor:pointer;white-space:nowrap}
@@ -321,6 +322,7 @@ body.lock{overflow:hidden}
 @media (min-width:1180px){
   .nav{display:flex}
   .hdr-r{margin-left:0}
+  .hdr .logo img{height:52px}
   .hdr-wa{display:inline-flex}
   .burger{display:none}
   .hdr-call{display:none}
