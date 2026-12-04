@@ -46,6 +46,7 @@ bb = fav.getchannel("A").getbbox(); fav = fav.crop(bb)
 side = max(fav.size); sq = Image.new("RGBA", (side, side), (0, 0, 0, 0)); sq.paste(fav, ((side - fav.width) // 2, (side - fav.height) // 2)); fav = sq
 for n, sz in (("icon-512.png", 512), ("icon-192.png", 192), ("favicon-32.png", 32)):
     fav.resize((sz, sz), Image.LANCZOS).quantize(256, method=Image.Quantize.FASTOCTREE).save(os.path.join(A, n), optimize=True)
+mk = Image.new("RGBA", (512, 512), INK + (255,)); mk.alpha_composite(fav.resize((360, 360), Image.LANCZOS), (76, 76)); mk.convert("RGB").save(os.path.join(A, "icon-maskable-512.png"), optimize=True)
 bg = Image.new("RGBA", (180, 180), INK + (255,)); bg.alpha_composite(fav.resize((164, 164), Image.LANCZOS), (8, 8)); bg.convert("RGB").save(os.path.join(A, "apple-touch-icon.png"))
 fav.resize((256, 256), Image.LANCZOS).save(os.path.join(A, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
 lg = Image.open(os.path.join(A, "orig", "_logo.png")).convert("RGBA"); lg = lg.crop(lg.getchannel("A").getbbox()); print("logo", lg.size); lg.resize((360, round(360 * lg.height / lg.width)), Image.LANCZOS).save(os.path.join(A, "logo.webp"), "WEBP", quality=86)

@@ -166,9 +166,9 @@ body.lock{overflow:hidden}
 .rows>div{display:grid;gap:4px;padding:16px 0;border-bottom:1px solid rgba(20,22,26,.14)}
 .rows b{font-weight:600;font-size:17px}
 .rows span{color:var(--muted);font-size:15px;line-height:1.5}
-.dark .rows,.dark2 .rows{border-color:var(--ld)}
-.dark .rows>div,.dark2 .rows>div{border-color:var(--ld)}
-.dark .rows span,.dark2 .rows span{color:var(--mutedd)}
+.dark .rows,.dark2 .rows,.grid-d .rows{border-color:var(--ld)}
+.dark .rows>div,.dark2 .rows>div,.grid-d .rows>div{border-color:var(--ld)}
+.dark .rows span,.dark2 .rows span,.grid-d .rows span{color:var(--mutedd)}
 .two{display:grid;gap:28px}
 .cta-box{background:var(--ink);color:#fff;border-radius:var(--r);padding:28px;align-self:start}
 .cta-box h3{font-family:var(--fh);font-weight:700;font-size:22px;line-height:1.25}
@@ -189,8 +189,8 @@ body.lock{overflow:hidden}
 .faq summary svg{width:20px;height:20px;flex:none;transition:transform .2s}
 .faq details[open] summary svg{transform:rotate(45deg)}
 .faq details p{padding:0 20px 20px;color:var(--muted)}
-.dark .faq details{background:var(--ink2);border-color:var(--ld)}
-.dark .faq details p{color:var(--mutedd)}
+.dark .faq details,.grid-d .faq details{background:var(--ink2);border-color:var(--ld)}
+.dark .faq details p,.grid-d .faq details p{color:var(--mutedd)}
 
 /* форма */
 .form-g{display:grid;gap:28px}
@@ -220,11 +220,11 @@ body.lock{overflow:hidden}
 /* типовые блоки внутренних */
 .spec{display:grid;gap:10px}
 .spec>div{padding:18px;background:var(--card);border:1px solid rgba(20,22,26,.1);border-radius:12px}
-.spec b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.spec>div>b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(20,22,26,.2);text-decoration:none;font-weight:500;white-space:nowrap}
 .chips a:hover{border-color:var(--text)}
-.dark .chips a,.dark2 .chips a{border-color:var(--ld2)}
+.dark .chips a,.dark2 .chips a,.grid-d .chips a{border-color:var(--ld2)}
 .dark .chips a:hover{border-color:var(--y);color:var(--y)}
 .contacts{display:grid;gap:12px}
 .contacts a.big{font-family:var(--fh);font-size:clamp(22px,5vw,34px);text-decoration:none;white-space:nowrap}
@@ -344,3 +344,24 @@ body.lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .cta-box .chips a{border-color:var(--ld2);color:#fff}
 .cta-box .chips a:hover{border-color:var(--y);color:var(--y)}
+
+/* приложение */
+.f-app{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:40px;padding:20px 22px;border:1px solid var(--ld2);border-radius:var(--r);background:var(--ink2)}
+.f-app b{display:block;font-size:17px}
+.f-app span{display:block;margin-top:4px;color:var(--mutedd);font-size:14px}
+.f-app[hidden],[data-installed][hidden],.btn[hidden]{display:none}
+.mm-app{color:var(--y)}
+.md{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);padding:12px}
+.md[hidden]{display:none}
+.md-c{width:100%;max-width:440px;background:var(--ink2);color:#fff;border:1px solid var(--ld2);border-radius:18px;padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
+.md-c h2{font-size:20px}
+.md-c p{margin-top:12px;color:#C9CED4;font-size:15px;line-height:1.55}
+.md-c .btn{width:100%;margin-top:20px}
+@media (min-width:600px){.md{align-items:center}}
+.app-pic{display:flex;justify-content:center}
+.app-pic img{width:min(240px,60vw);height:auto;filter:drop-shadow(0 24px 48px rgba(0,0,0,.5))}
+.app-ok{display:flex;align-items:center;min-height:52px;padding:0 20px;border:1px solid var(--y);border-radius:12px;color:var(--y);font-weight:600}
+.app-note{margin-top:14px;color:var(--mutedd);font-size:14px}
+.app-how{grid-template-columns:1fr}
+.app-how>div>b{font-size:14px;color:var(--text);margin-bottom:4px}
+@media (min-width:900px){.app-how{grid-template-columns:repeat(3,1fr)}.app-pic img{width:300px}}

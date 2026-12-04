@@ -26,7 +26,7 @@ $$(".nav>li>button").forEach(function(btn){
   });
 });
 d.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".nav")){$$(".nav>li.open").forEach(function(x){x.classList.remove("open");$("button",x).setAttribute("aria-expanded","false")})}});
-d.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu();closeChat();$$(".nav>li.open").forEach(function(x){x.classList.remove("open")})}});
+d.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu();closeChat();if(md)md.hidden=true;$$(".nav>li.open").forEach(function(x){x.classList.remove("open")})}});
 
 /* назад и наверх */
 var back=$(".fb.back"),top=$(".fb.top");
@@ -119,4 +119,26 @@ function buildChat(){
 function openChat(){if(!cw)buildChat();cw.hidden=false;if(chatBtn)chatBtn.hidden=true;setTimeout(function(){var i=$(".cw-f input",cw);i&&w.innerWidth>=600&&i.focus()},50)}
 function closeChat(){if(cw&&!cw.hidden){cw.hidden=true;if(chatBtn){chatBtn.hidden=false;chatBtn.focus()}}}
 if(chatBtn)chatBtn.addEventListener("click",openChat);
+
+/* приложение: установка на телефон */
+var instEvt=null,md=null;
+var standalone=function(){return(w.matchMedia&&w.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true};
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function syncInst(){var on=!standalone();$$("[data-install],[data-install-box]").forEach(function(x){x.hidden=!on});$$("[data-installed]").forEach(function(x){x.hidden=on})}
+function modal(title,html){
+  if(!md){md=d.createElement("div");md.className="md";md.setAttribute("role","dialog");md.setAttribute("aria-modal","true");
+    md.innerHTML='<div class="md-c"><h2></h2><div class="md-t"></div><button class="btn btn-y" type="button">Понятно</button></div>';b.appendChild(md);
+    $(".btn",md).addEventListener("click",function(){md.hidden=true});md.addEventListener("click",function(e){if(e.target===md)md.hidden=true})}
+  $("h2",md).textContent=title;$(".md-t",md).innerHTML=html;md.hidden=false;$(".btn",md).focus();
+}
+function install(){
+  if(instEvt){var e=instEvt;instEvt=null;e.prompt();e.userChoice.then(syncInst,syncInst);return}
+  if(isIOS){modal("Установить на iPhone","<p>Откройте сайт в Safari, нажмите кнопку «Поделиться» (квадрат со стрелкой вверх) внизу экрана и выберите «На экран Домой».</p><p>На экране появится иконка Manipuliator.kz — приложение будет открываться как обычное.</p>")}
+  else{modal("Установить приложение","<p>Android: в Chrome нажмите меню (три точки справа вверху) и выберите «Установить приложение» или «Добавить на главный экран».</p><p>Компьютер: в Chrome или Edge нажмите значок установки справа в адресной строке.</p>")}
+}
+w.addEventListener("beforeinstallprompt",function(e){e.preventDefault();instEvt=e;syncInst()});
+w.addEventListener("appinstalled",function(){instEvt=null;syncInst()});
+$$("[data-install]").forEach(function(x){x.addEventListener("click",function(){closeMenu();install()})});
+syncInst();
+if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname==="localhost"){w.addEventListener("load",function(){navigator.serviceWorker&&navigator.serviceWorker.register("/sw.js").catch(function(){})})}
 })();

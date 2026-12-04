@@ -241,7 +241,7 @@ def header(active=""):
     mm = """<div class="mm" id="mm" role="dialog" aria-modal="true" aria-label="Меню"><div class="mm-top">%s<button class="ico mm-x" type="button" aria-label="Закрыть меню">%s</button></div>
 <div class="mm-body"><details class="mm-g"><summary>Услуги%s</summary><ul>%s<li><a href="/uslugi/">Все услуги</a></li></ul></details>
 <details class="mm-g"><summary>Техника%s</summary><ul>%s<li><a href="/tehnika/">Все виды техники</a></li></ul></details>
-<a class="mm-l" href="/ceny/">Цены</a><a class="mm-l" href="/rayony/">Районы</a><a class="mm-l" href="/stati/">Статьи</a><a class="mm-l" href="/kontakty/">Контакты</a></div>
+<a class="mm-l" href="/ceny/">Цены</a><a class="mm-l" href="/rayony/">Районы</a><a class="mm-l" href="/stati/">Статьи</a><a class="mm-l" href="/kontakty/">Контакты</a><a class="mm-l mm-app" href="/prilozhenie/">Установить приложение</a></div>
 <div class="mm-foot">%s%s</div></div>""" % (logo_html(), ic("x"), ic("chev"), mm_svc, ic("chev"), mm_typ,
         tel_a("btn btn-y", ic("phone") + "Позвонить"), wa_a("btn btn-o", ic("wa") + "WhatsApp", "Здравствуйте! Нужен манипулятор"))
     return '<a class="skip" href="#main">К содержимому</a><header class="hdr"><div class="wrap">%s%s%s</div></header>%s' % (logo_html(), nav, right, mm)
@@ -249,7 +249,7 @@ def header(active=""):
 def footer(wa_msg, home=False):
     svc = "".join('<li><a href="/uslugi/%s/">%s</a></li>' % (s["slug"], t(s["card"])) for s in SERVICES)
     typ = "".join('<li><a href="/tehnika/%s/">%s</a></li>' % (x["slug"], t(x["name"])) for x in TYPES)
-    info = "".join('<li><a href="%s">%s</a></li>' % (u, n) for n, u in [("Цены", "/ceny/"), ("Районы Алматы", "/rayony/"), ("Статьи", "/stati/"), ("Контакты", "/kontakty/"), ("Политика конфиденциальности", "/politika/")])
+    info = "".join('<li><a href="%s">%s</a></li>' % (u, n) for n, u in [("Цены", "/ceny/"), ("Районы Алматы", "/rayony/"), ("Статьи", "/stati/"), ("Контакты", "/kontakty/"), ("Приложение", "/prilozhenie/"), ("Политика конфиденциальности", "/politika/")])
     extra = ""
     if S["address"]:
         extra += "<p>%s</p>" % t("Алматы, " + S["address"])
@@ -258,7 +258,7 @@ def footer(wa_msg, home=False):
     f = """<div class="hz" aria-hidden="true"></div><footer class="ftr"><div class="wrap"><div class="f-g">
 <div class="f-brand">%s<p>%s</p>%s%s</div>
 <div><h2>Услуги</h2><ul>%s</ul></div><div><h2>Техника</h2><ul>%s</ul></div><div><h2>Информация</h2><ul>%s</ul></div></div>
-<div class="f-bot"><span>© %s %s</span><span>Разработка и продвижение сайта — <a href="%s" target="_blank" rel="noopener">%s</a></span></div></div></footer>""" % (
+<div class="f-app" data-install-box hidden><div><b>Приложение Manipuliator.kz</b><span>Иконка на экране телефона: звонок и заявка в одно касание</span></div><div class="btns"><button class="btn btn-y" type="button" data-install>Установить</button><a class="btn btn-o" href="/prilozhenie/">Подробнее</a></div></div><div class="f-bot"><span>© %s %s</span><span>Разработка и продвижение сайта — <a href="%s" target="_blank" rel="noopener">%s</a></span></div></div></footer>""" % (
         logo_html(), t("Услуги манипулятора в Алматы: перевозка и подъём грузов. " + FACTS["fleet"] + "."), extra,
         tel_a("ftel", esc(S["phone_display"])), svc, typ, info, YEAR, esc(S["brand"]), S["developer_url"], S["developer_name"])
     fl = """<div class="bar">%s%s</div>
@@ -492,6 +492,34 @@ for a in ARTICLES:
            "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "mainEntityOfPage": BASE + "/stati/%s/" % a["slug"], "image": BASE + "/assets/og.png", "inLanguage": "ru-KZ"}
     page("/stati/%s/" % a["slug"], (a["title"] + " | Manipuliator.kz") if len(a["title"]) <= 42 else a["title"], a["desc"], body, ld_=[crumbs_ld(cr), art], article=True, prio="0.5")
 
+# Приложение
+cr = [("Главная", "/"), ("Приложение", "/prilozhenie/")]
+app_faq = [("Это бесплатно?", "Да, приложение бесплатное, регистрация не нужна."),
+           ("Нужно ли скачивать из Play Market или App Store?", "Нет, приложение ставится прямо с этой страницы за пару секунд и занимает меньше места, чем обычное."),
+           ("Работает ли без интернета?", "Открытые раньше страницы загружаются и без интернета, а кнопка звонка работает всегда."),
+           ("Как удалить приложение?", "Как любое другое: долгое нажатие на иконку и «Удалить».")]
+how = [("Android", [("Нажмите «Установить»", "Кнопка на этой странице, в браузере Chrome."), ("Подтвердите", "В окне выберите «Установить» — иконка появится на экране телефона.")]),
+       ("iPhone", [("Откройте в Safari", "Установка на iPhone работает только из Safari."), ("Нажмите «Поделиться»", "Квадрат со стрелкой вверх внизу экрана."), ("«На экран Домой»", "Выберите этот пункт и нажмите «Добавить».")]),
+       ("Компьютер", [("Chrome или Edge", "Нажмите «Установить» на этой странице или значок установки справа в адресной строке.")])]
+app_gets = [("Звонок в одно касание", "Номер всегда под рукой, искать сайт или контакт не нужно."),
+            ("Заявка в WhatsApp", "Форма отправляет готовую заявку с описанием груза."),
+            ("ИИ-консультант", "Подскажет, какой манипулятор нужен под ваш груз."),
+            ("Все услуги и техника", "Контейнеры, бытовки, ЖБИ, спецтехника — с фото машин."),
+            ("Открывается мгновенно", "Работает быстро даже при слабом интернете.")]
+body = """<section class="phero grid-d"><div class="wrap">%s<div class="phero-g"><div><h1>Приложение Manipuliator.kz</h1><p class="lead">%s</p>
+<div class="btns" style="margin-top:26px"><button class="btn btn-y" type="button" data-install hidden>%sУстановить приложение</button><p class="app-ok" data-installed hidden>Приложение уже установлено</p></div>
+<p class="app-note">%s</p></div><div class="app-pic"><img src="/assets/icon-512.png" width="512" height="512" alt="Иконка приложения Manipuliator.kz" fetchpriority="high"></div></div></div></section>""" % (
+    crumbs_html(cr), t("Заказать манипулятор в Алматы прямо с экрана телефона: звонок, заявка в WhatsApp и подбор техники в одно касание. Бесплатно, без Play Market и App Store."),
+    ic("up").replace('d="M12 19V5M5 12l7-7 7 7"', 'd="M12 5v14M5 12l7 7 7-7"'), t("Android, iPhone и компьютер. Ставится за пару секунд."))
+cards = "".join('<div><b>%s</b>%s</div>' % (esc(n), rows(st)) for n, st in how)
+body += '<section class="sec grid-l"><div class="wrap">%s<div class="spec app-how">%s</div></div></section>' % (sec_head("Как установить", "Выберите своё устройство."), cards)
+body += '<section class="sec grid-d"><div class="wrap">%s%s</div></section>' % (sec_head("Что есть в приложении", None), rows(app_gets))
+body += sec_faq(app_faq) + sec_form(cls="dark2")
+page("/prilozhenie/", "Приложение Manipuliator.kz — установить бесплатно", "Бесплатное приложение для заказа манипулятора в Алматы: звонок, заявка в WhatsApp и подбор техники в одно касание. Установка без Play Market.",
+     body, active="prilozhenie", ld_=[crumbs_ld(cr), faq_ld(app_faq), {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Manipuliator.kz",
+     "operatingSystem": "Android, iOS, Windows, macOS", "applicationCategory": "BusinessApplication", "url": BASE + "/prilozhenie/",
+     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KZT"}, "publisher": {"@id": ORG_ID}}], prio="0.5")
+
 # Контакты
 cr = [("Главная", "/"), ("Контакты", "/kontakty/")]
 extra = ""
@@ -537,7 +565,7 @@ def build():
     shutil.copytree(os.path.join(ASSETS, "fonts"), os.path.join(DIST, "assets", "fonts"))
     if os.path.isdir(IMG_DIR):
         shutil.copytree(IMG_DIR, os.path.join(DIST, "assets", "img"))
-    for fn in ("og.png", "logo.webp", "favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png"):
+    for fn in ("og.png", "logo.webp", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
         if os.path.exists(os.path.join(ASSETS, fn)):
             shutil.copy(os.path.join(ASSETS, fn), os.path.join(DIST, "assets", fn))
     if os.path.exists(os.path.join(ASSETS, "favicon.ico")):
@@ -575,11 +603,29 @@ def build():
     L += ["", "## Статьи"] + ["- [%s](%s/stati/%s/)" % (a["title"], BASE, a["slug"]) for a in ARTICLES]
     open(os.path.join(DIST, "llms.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
 
-    man = {"name": "Manipuliator.kz — манипулятор в Алматы", "short_name": "Manipuliator", "start_url": "/", "display": "standalone",
-           "background_color": "#0E1013", "theme_color": "#0E1013", "lang": "ru",
-           "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
-                     ]}
+    man = {"id": "/", "name": "Manipuliator.kz — манипулятор в Алматы", "short_name": "Manipuliator", "start_url": "/?source=app", "scope": "/",
+           "display": "standalone", "orientation": "portrait", "background_color": "#0E1013", "theme_color": "#0E1013", "lang": "ru", "dir": "ltr",
+           "description": "Услуги манипулятора в Алматы: перевозка и подъём грузов. Звонок и заявка в WhatsApp в одно касание.",
+           "categories": ["business", "utilities"],
+           "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                     {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                     {"src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+           "shortcuts": [{"name": "Услуги", "url": "/uslugi/", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]},
+                         {"name": "Цены", "url": "/ceny/", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]},
+                         {"name": "Контакты", "url": "/kontakty/", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192"}]}]}
     open(os.path.join(DIST, "site.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False))
+
+    # офлайн-страница и service worker (приложение работает без интернета)
+    off = head(dict(path="/offline/", title="Нет интернета | Manipuliator.kz", desc="Нет подключения к интернету.", ld=[], noindex=True)).replace('<link rel="canonical" href="%s/offline/">' % BASE, "")
+    off += '<body><main id="main"><section class="e404 grid-d"><div class="wrap"><h1>Нет интернета</h1><p class="lead" style="margin-top:16px;color:#C9CED4;max-width:560px">%s</p><div style="margin-top:26px">%s</div></div></section></main></body></html>' % (
+        t("Страница не загрузилась. Позвонить можно и без интернета — нажмите кнопку ниже."), tel_a("btn btn-y", ic("phone") + "Позвонить " + esc(S["phone_display"])))
+    os.makedirs(os.path.join(DIST, "offline"), exist_ok=True)
+    open(os.path.join(DIST, "offline", "index.html"), "w", encoding="utf-8").write(off)
+    precache = ["/", "/offline/", "/kontakty/", "/uslugi/", "/ceny/", "/assets/app.js?v=" + JS_VER, "/assets/logo.webp", "/assets/icon-192.png",
+                "/assets/fonts/unbounded-cyrillic-700-normal.woff2", "/assets/fonts/onest-cyrillic-400-normal.woff2", "/assets/fonts/onest-cyrillic-600-normal.woff2"]
+    swv = hashlib.md5(("".join(sorted(p["path"] for p in PAGES)) + CSS + JS_VER + S["updated"] + S["phone_tel"]).encode()).hexdigest()[:10]
+    sw_js = open(os.path.join(SRC, "sw.js"), encoding="utf-8").read().replace("__VER__", swv).replace("__PRECACHE__", json.dumps(precache))
+    open(os.path.join(DIST, "sw.js"), "w", encoding="utf-8").write(sw_js)
 
     # база знаний чата
     kb = {"phone": S["phone_display"], "tel": S["phone_tel"], "wa": S["whatsapp"], "items": []}
